@@ -1,0 +1,8 @@
+{
+  "name": "JARVIS Money V2",
+  "short_name": "JARVIS Money",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101722",
+  "theme_color": "#101722"
+}
