@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JARVIS Money" />
+  <meta name="theme-color" content="#101722" />
+  <link rel="manifest" href="manifest.json" />
+  <title>JARVIS Money · V2</title>
+  <style>
+    :root {
+      --bg: #101722;
+      --panel: #182434;
+      --panel-2: #1f2e42;
+      --border: rgba(255,255,255,0.08);
+      --text: #F2F6FA;
+      --muted: #9BAABD;
+      --green: #65D69A;
+      --red: #FF8585;
+      --blue: #82BFFF;
+      --amber: #F3C56D;
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(84px + var(--safe-bottom));
+      min-height: 100vh;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(16, 23, 34, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: calc(var(--safe-top) + 8px) 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: var(--blue); }
+    .brand span { color: var(--muted); font-weight: 500; }
+    .icon-btn {
+      background: var(--panel); border: 1px solid var(--border); color: var(--text);
+      border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    main { padding: 16px; max-width: 640px; margin: 0 auto; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    }
+    .label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .balance { font-size: 34px; font-weight: 800; margin: 6px 0 12px; letter-spacing: -0.02em; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stat-box { background: var(--panel-2); border-radius: 12px; padding: 12px; }
+    .stat-val { font-size: 16px; font-weight: 700; margin-top: 4px; }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .blue { color: var(--blue); }
+    .amber { color: var(--amber); }
+    .muted { color: var(--muted); }
+    .btn {
+      width: 100%; padding: 13px 16px; border-radius: 12px; border: none;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      background: var(--blue); color: #0b121c;
+    }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(255,133,133,0.16); color: var(--red); border: 1px solid rgba(255,133,133,0.3); }
+    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; width: auto; }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px;
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .list-title { font-size: 15px; font-weight: 600; }
+    .list-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .progress { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .progress > div { height: 100%; border-radius: 99px; transition: width 0.25s; }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(16, 23, 34, 0.92); backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 8px 8px calc(8px + var(--safe-bottom));
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    }
+    .tab {
+      background: transparent; border: none; color: var(--muted);
+      font-size: 11px; font-weight: 600; padding: 6px 2px; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .tab.active { color: var(--blue); background: rgba(130,191,255,0.1); }
+    .tab .ico { font-size: 18px; }
+    .fab {
+      position: fixed; right: 18px; bottom: calc(76px + var(--safe-bottom)); z-index: 25;
+      width: 54px; height: 54px; border-radius: 27px; border: none;
+      background: var(--blue); color: #0a111a; font-size: 28px; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); cursor: pointer;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
+      background: var(--panel); border-radius: 22px 22px 0 0;
+      padding: 20px 18px calc(24px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; padding: 12px; border-radius: 12px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      color: var(--text); font-size: 15px; outline: none;
+    }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .seg button {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .seg button.active { background: var(--blue); color: #0b121c; border-color: var(--blue); }
+    .pill {
+      display: inline-block; padding: 3px 8px; border-radius: 99px;
+      font-size: 11px; font-weight: 600; background: var(--panel-2); color: var(--muted);
+    }
+    .empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">JARVIS <span>/ MONEY V2</span></div>
+    <div class="row">
+      <button class="icon-btn" id="hideBtn" onclick="toggleHide()">👁</button>
+      <button class="icon-btn" onclick="openModal('settingsModal')">⚙</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <button class="fab" onclick="openTxModal()">+</button>
+
+  <nav>
+    <button class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="ico">◈</span>Home</button>
+    <button class="tab" data-tab="history" onclick="switchTab('history')"><span class="ico">≡</span>History</button>
+    <button class="tab" data-tab="budgets" onclick="switchTab('budgets')"><span class="ico">◎</span>Budgets</button>
+    <button class="tab" data-tab="goals" onclick="switchTab('goals')"><span class="ico">★</span>Goals</button>
+    <button class="tab" data-tab="accounts" onclick="switchTab('accounts')"><span class="ico">▣</span>More</button>
+  </nav>
+
+  <!-- Transaction Modal -->
+  <div class="modal-backdrop" id="txModal" onclick="if(event.target===this) closeModal('txModal')">
+    <div class="modal">
+      <div class="row" style="margin-bottom:14px;">
+        <h3 style="margin:0;" id="txModalTitle">Add Transaction</h3>
+        <button class="icon-btn" onclick="closeModal('txModal')">✕</button>
+      </div>
+      <div class="seg">
+        <button id="tExpense" class="active" onclick="setTxType('expense')">Expense</button>
+        <button id="tIncome" onclick="setTxType('income')">Income</button>
+        <button id="tTransfer" onclick="setTxType('transfer')">Transfer</button>
+      </div>
+      <div class="field"><label>Amount (₹)</label><input type="number" step="0.01" id="txAmount" placeholder="0" inputmode="decimal" /></div>
+      <div class="field"><label>Description / Merchant</label><input type="text" id="txDesc" placeholder="e.g. Zomato, Salary" /></div>
+      <div class="grid-2">
+        <div class="field"><label>Account</label><select id="txAccount"></select></div>
+        <div class="field" id="txToWrap" style="display:none;"><label>To Account</label><select id="txToAccount"></select></div>
+        <div class="field" id="txCatWrap"><label>Category</label><select id="txCategory"></select></div>
+      </div>
+      <div class="field"><label>Date</label><input type="date" id="txDate" /></div>
+      <div class="field"><label>Note (Optional)</label><input type="text" id="txNote" placeholder="Notes..." /></div>
+      <div class="row">
+        <button class="btn btn-danger" id="txDeleteBtn" style="display:none; width:auto;" onclick="deleteCurrentTx()">Delete</button>
+        <button class="btn" onclick="saveTx()">Save Transaction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeModal('settingsModal')">
+    <div class="modal">
+      <div class="row" style="margin-bottom:14px;">
+        <h3 style="margin:0;">Settings & Data</h3>
+        <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="field"><label>Monthly Income Target (₹)</label><input type="number" id="setIncomeTarget" /></div>
+      <button class="btn" style="margin-bottom:10px;" onclick="saveSettings()">Save Target</button>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button class="btn btn-ghost" onclick="document.getElementById('csvInput').click()">Import CSV</button>
+        <button class="btn btn-ghost" onclick="exportCSV()">Export CSV</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button class="btn btn-ghost" onclick="backupJSON()">Backup JSON</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('jsonInput').click()">Restore JSON</button>
+      </div>
+      <input type="file" id="csvInput" accept=".csv,text/csv,text/plain" style="display:none;" onchange="importCSV(event)" />
+      <input type="file" id="jsonInput" accept=".json,application/json" style="display:none;" onchange="restoreJSON(event)" />
+      <p class="list-sub" style="margin-top:12px;">All data stays strictly on your iPhone (Local Storage). No servers, no bank logins.</p>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "JARVIS_MONEY_V2_DB";
+    const DEFAULT_ACCOUNTS = ["HDFC", "ICICI", "Cash", "Credit cards", "UPI / Google Pay / PhonePe"];
+    const DEFAULT_CATEGORIES = {
+      expense: ["Food & Dining","Groceries","Transport","Shopping","Bills & Utilities","Home & Maintenance","EMI & Loans","Credit Card Payment","Healthcare","Entertainment","Travel","Education","Personal Care","Family","Fuel","Subscriptions","Other"],
+      income: ["Salary","Freelance","Business","Interest","Refund","Cashback","Other"]
+    };
+
+    const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+    const iso = (d=new Date()) => { const x=new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`; };
+    const monthNow = () => iso().slice(0,7);
+    const money = v => "₹" + Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2});
+    const sum = (xs, fn) => xs.reduce((a,x)=>a+fn(x),0);
+
+    function freshData() {
+      return {
+        version: "2.0",
+        currency: "INR",
+        accounts: DEFAULT_ACCOUNTS.map(n => ({ id: slug(n), name: n, openingBalance: 0, kind: n==="Credit cards"?"credit":"cash" })),
+        categories: DEFAULT_CATEGORIES,
+        transactions: [],
+        budgets: {},
+        goals: [],
+        recurring: [],
+        settings: { monthlyIncomeTarget: 0, hideAmounts: false }
+      };
+    }
+
+    let db = (() => {
+      try {
+        const raw = localStorage.getItem(KEY);
+        return raw ? { ...freshData(), ...JSON.parse(raw) } : freshData();
+      } catch { return freshData(); }
+    })();
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+    const fmt = v => db.settings.hideAmounts ? "••••••" : money(v);
+    const txMonth = (m=monthNow()) => db.transactions.filter(t => t.date.slice(0,7)===m);
+    const incExp = txs => ({
+      income: sum(txs.filter(t=>t.type==="income"), t=>Number(t.amount)),
+      expense: sum(txs.filter(t=>t.type==="expense"), t=>Number(t.amount))
+    });
+    const acctBal = a => Number(a.openingBalance||0)
+      + sum(db.transactions.filter(t=>t.type==="income" && t.account===a.name), t=>Number(t.amount))
+      - sum(db.transactions.filter(t=>t.type==="expense" && t.account===a.name), t=>Number(t.amount))
+      - sum(db.transactions.filter(t=>t.type==="transfer" && t.account===a.name), t=>Number(t.amount))
+      + sum(db.transactions.filter(t=>t.type==="transfer" && t.toAccount===a.name), t=>Number(t.amount));
+    const totalBal = () => sum(db.accounts, acctBal);
+    const catSpend = (m=monthNow()) => {
+      const map = {};
+      txMonth(m).filter(t=>t.type==="expense").forEach(t => map[t.category] = (map[t.category]||0) + Number(t.amount));
+      return map;
+    };
+
+    let currentTab = "dashboard";
+    let editingTxId = null;
+    let txType = "expense";
+    let historyFilter = "";
+
+    function switchTab(t) {
+      currentTab = t;
+      document.querySelectorAll(".tab").forEach(el => el.classList.toggle("active", el.dataset.tab===t));
+      render();
+    }
+
+    function toggleHide() {
+      db.settings.hideAmounts = !db.settings.hideAmounts;
+      save();
+      render();
+    }
+
+    function openModal(id) {
+      if (id==="settingsModal") document.getElementById("setIncomeTarget").value = db.settings.monthlyIncomeTarget || 0;
+      document.getElementById(id).classList.add("open");
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function setTxType(type) {
+      txType = type;
+      ["expense","income","transfer"].forEach(t => document.getElementById("t"+t[0].toUpperCase()+t.slice(1)).classList.toggle("active", t===type));
+      document.getElementById("txToWrap").style.display = type==="transfer" ? "block" : "none";
+      document.getElementById("txCatWrap").style.display = type==="transfer" ? "none" : "block";
+      const catSel = document.getElementById("txCategory");
+      catSel.innerHTML = (type==="transfer" ? ["Account Transfer"] : db.categories[type]).map(c=>`<option value="${c}">${c}</option>`).join("");
+    }
+
+    function openTxModal(tx=null) {
+      editingTxId = tx ? tx.id : null;
+      document.getElementById("txModalTitle").textContent = tx ? "Edit Transaction" : "Add Transaction";
+      document.getElementById("txDeleteBtn").style.display = tx ? "inline-block" : "none";
+      const acctOpts = db.accounts.map(a=>`<option value="${a.name}">${a.name}</option>`).join("");
+      document.getElementById("txAccount").innerHTML = acctOpts;
+      document.getElementById("txToAccount").innerHTML = acctOpts;
+      setTxType(tx ? tx.type : "expense");
+      document.getElementById("txAmount").value = tx ? tx.amount : "";
+      document.getElementById("txDesc").value = tx ? tx.description : "";
+      document.getElementById("txDate").value = tx ? tx.date : iso();
+      document.getElementById("txNote").value = tx ? (tx.note||"") : "";
+      if (tx) {
+        document.getElementById("txAccount").value = tx.account;
+        if (tx.toAccount) document.getElementById("txToAccount").value = tx.toAccount;
+        if (tx.category && tx.type!=="transfer") document.getElementById("txCategory").value = tx.category;
+      }
+      openModal("txModal");
+    }
+
+    function saveTx() {
+      const amount = Number(document.getElementById("txAmount").value);
+      const description = document.getElementById("txDesc").value.trim();
+      const account = document.getElementById("txAccount").value;
+      const toAccount = txType==="transfer" ? document.getElementById("txToAccount").value : "";
+      const category = txType==="transfer" ? "Account Transfer" : document.getElementById("txCategory").value;
+      const date = document.getElementById("txDate").value;
+      const note = document.getElementById("txNote").value.trim();
+      if (!(amount > 0)) return alert("Enter an amount greater than 0.");
+      if (!date) return alert("Select a valid date.");
+      if (txType==="transfer" && account===toAccount) return alert("Choose a different destination account.");
+
+      if (editingTxId) {
+        const t = db.transactions.find(x=>x.id===editingTxId);
+        Object.assign(t, { type: txType, amount, description: description||category, account, toAccount, category, date, note });
+      } else {
+        db.transactions.push({ id: uid(), type: txType, amount, description: description||category, account, toAccount, category, date, note, source: "manual", createdAt: new Date().toISOString() });
+      }
+      save(); closeModal("txModal"); render();
+    }
+
+    function deleteCurrentTx() {
+      if (!editingTxId || !confirm("Delete this transaction?")) return;
+      db.transactions = db.transactions.filter(x=>x.id!==editingTxId);
+      save(); closeModal("txModal"); render();
+    }
+
+    function saveSettings() {
+      db.settings.monthlyIncomeTarget = Math.max(0, Number(document.getElementById("setIncomeTarget").value||0));
+      save(); closeModal("settingsModal"); render();
+    }
+
+    function renderDashboard() {
+      const ie = incExp(txMonth());
+      const net = ie.income - ie.expense;
+      const sr = ie.income > 0 ? ((net/ie.income)*100).toFixed(1)+"%" : "—";
+      const sp = catSpend();
+      const top = Object.entries(sp).sort((a,b)=>b[1]-a[1]).slice(0,5);
+      const monthName = new Date().toLocaleString("en-IN",{month:"long",year:"numeric"});
+
+      return `
+        <div class="card">
+          <div class="label">Total Tracked Balance</div>
+          <div class="balance">${fmt(totalBal())}</div>
+          <div class="grid-3">
+            <div class="stat-box"><div class="label green">Income</div><div class="stat-val">${fmt(ie.income)}</div></div>
+            <div class="stat-box"><div class="label red">Spent</div><div class="stat-val">${fmt(ie.expense)}</div></div>
+            <div class="stat-box"><div class="label blue">Net</div><div class="stat-val">${fmt(net)}</div></div>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <span class="pill">${monthName}</span>
+            <span class="list-sub">Savings Rate: <strong class="blue">${sr}</strong></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="label" style="margin-bottom:8px;">Top Spending Categories</div>
+          ${top.length ? top.map(([k,v]) => `
+            <div class="list-item">
+              <div class="list-title">${k}</div>
+              <div class="red" style="font-weight:700;">${fmt(v)}</div>
+            </div>
+          `).join("") : `<div class="empty">No expenses this month</div>`}
+        </div>
+
+        <div class="card">
+          <div class="label" style="margin-bottom:8px;">Accounts</div>
+          ${db.accounts.map(a => `
+            <div class="list-item">
+              <div><div class="list-title">${a.name}</div><div class="list-sub">${a.kind}</div></div>
+              <div style="font-weight:700;">${fmt(acctBal(a))}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      const sorted = [...db.transactions]
+        .filter(t => !historyFilter || (t.description+" "+t.category+" "+t.account).toLowerCase().includes(historyFilter.toLowerCase()))
+        .sort((a,b) => b.date.localeCompare(a.date));
+      return `
+        <div class="field"><input placeholder="Search transactions..." value="${historyFilter}" oninput="historyFilter=this.value; render();" /></div>
+        <div class="card">
+          ${sorted.length ? sorted.map(t => `
+            <div class="list-item" style="cursor:pointer;" onclick='openTxModal(${JSON.stringify(t).replace(/'/g,"&#39;")})'>
+              <div>
+                <div class="list-title">${t.description}</div>
+                <div class="list-sub">${t.date} · ${t.category} · ${t.account}${t.toAccount?" → "+t.toAccount:""}</div>
+              </div>
+              <div class="${t.type==='expense'?'red':t.type==='income'?'green':'blue'}" style="font-weight:700; white-space:nowrap;">
+                ${t.type==='expense'?'−':t.type==='income'?'+':'⇄'}${fmt(t.amount)}
+              </div>
+            </div>
+          `).join("") : `<div class="empty">No transactions found</div>`}
+        </div>
+      `;
+    }
+
+    function setBudget() {
+      const cat = prompt("Category name:", db.categories.expense[0]);
+      if (!cat) return;
+      const amt = Number(prompt(`Monthly budget for ${cat} (₹):`, db.budgets[cat]||""));
+      if (amt > 0) { db.budgets[cat] = amt; save(); render(); }
+    }
+    function delBudget(cat) { delete db.budgets[cat]; save(); render(); }
+
+    function renderBudgets() {
+      const sp = catSpend();
+      const entries = Object.entries(db.budgets);
+      return `
+        <div class="card">
+          <div class="row" style="margin-bottom:10px;">
+            <div class="label">Monthly Budgets</div>
+            <button class="btn btn-sm" onclick="setBudget()">+ Set</button>
+          </div>
+          ${entries.length ? entries.map(([cat, limit]) => {
+            const spent = sp[cat]||0;
+            const pct = Math.min(100, (spent/limit)*100);
+            const over = spent > limit;
+            return `
+              <div class="list-item" style="display:block;">
+                <div class="row">
+                  <div class="list-title">${over?"⚠ ":""}${cat}</div>
+                  <div class="row">
+                    <span class="${over?'red':'muted'}" style="font-size:13px;font-weight:700;">${fmt(spent)} / ${fmt(limit)}</span>
+                    <button class="btn btn-ghost btn-sm" onclick="delBudget('${cat.replace(/'/g,"\\'")}')">✕</button>
+                  </div>
+                </div>
+                <div class="progress"><div style="width:${pct}%; background:${over?'var(--red)':'var(--green)'};"></div></div>
+              </div>
+            `;
+          }).join("") : `<div class="empty">No budgets set yet</div>`}
+        </div>
+      `;
+    }
+
+    function addGoal() {
+      const name = prompt("Goal name (e.g. Emergency Fund):");
+      if (!name) return;
+      const target = Number(prompt("Target amount (₹):"));
+      if (!(target > 0)) return;
+      db.goals.push({ id: uid(), name: name.trim(), target, saved: 0, createdAt: iso() });
+      save(); render();
+    }
+    function fundGoal(id) {
+      const g = db.goals.find(x=>x.id===id);
+      const amt = Number(prompt(`Add money to "${g.name}" (₹):`));
+      if (amt > 0) { g.saved += amt; save(); render(); }
+    }
+    function delGoal(id) { db.goals = db.goals.filter(x=>x.id!==id); save(); render(); }
+
+    function renderGoals() {
+      return `
+        <div class="card">
+          <div class="row" style="margin-bottom:10px;">
+            <div class="label">Savings Goals</div>
+            <button class="btn btn-sm" onclick="addGoal()">+ Goal</button>
+          </div>
+          ${db.goals.length ? db.goals.map(g => {
+            const pct = Math.min(100, (g.saved/g.target)*100);
+            return `
+              <div class="list-item" style="display:block;">
+                <div class="row">
+                  <div class="list-title">${g.name}</div>
+                  <div class="row">
+                    <button class="btn btn-sm" onclick="fundGoal('${g.id}')">+ Add</button>
+                    <button class="btn btn-ghost btn-sm" onclick="delGoal('${g.id}')">✕</button>
+                  </div>
+                </div>
+                <div class="list-sub" style="margin-top:4px;">${fmt(g.saved)} / ${fmt(g.target)} (${pct.toFixed(0)}%)</div>
+                <div class="progress"><div style="width:${pct}%; background:var(--blue);"></div></div>
+              </div>
+            `;
+          }).join("") : `<div class="empty">No savings goals yet</div>`}
+        </div>
+      `;
+    }
+
+    function addAccount() {
+      const name = prompt("New account name:");
+      if (!name || db.accounts.some(a=>a.name===name.trim())) return;
+      const openingBalance = Number(prompt("Opening balance (₹):", "0")||0);
+      db.accounts.push({ id: uid(), name: name.trim(), openingBalance, kind: "other" });
+      save(); render();
+    }
+    function addRecurring() {
+      const description = prompt("Description (e.g. Rent, SIP, Salary):");
+      if (!description) return;
+      const amount = Number(prompt("Amount (₹):"));
+      if (!(amount > 0)) return;
+      const type = (prompt("Type (expense or income):", "expense")||"expense").toLowerCase()==="income"?"income":"expense";
+      const day = Math.min(28, Math.max(1, Number(prompt("Day of month (1-28):", "1")||1)));
+      db.recurring.push({ id: uid(), type, account: db.accounts[0].name, category: "Other", amount, description, day, lastPostedMonth: "" });
+      save(); render();
+    }
+    function postRecurring(id) {
+      const r = db.recurring.find(x=>x.id===id);
+      db.transactions.push({ id: uid(), type: r.type, amount: r.amount, description: r.description, date: iso(), category: r.category, account: r.account, note: "Recurring", source: "recurring", createdAt: new Date().toISOString() });
+      r.lastPostedMonth = monthNow();
+      save(); render();
+    }
+
+    function renderMore() {
+      const months = [...new Set(db.transactions.map(t=>t.date.slice(0,7)))].sort().reverse().slice(0,6);
+      return `
+        <div class="card">
+          <div class="row" style="margin-bottom:8px;">
+            <div class="label">Accounts</div>
+            <button class="btn btn-sm" onclick="addAccount()">+ Account</button>
+          </div>
+          ${db.accounts.map(a=>`<div class="list-item"><div class="list-title">${a.name}</div><div style="font-weight:700;">${fmt(acctBal(a))}</div></div>`).join("")}
+        </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom:8px;">
+            <div class="label">Recurring Bills & Income</div>
+            <button class="btn btn-sm" onclick="addRecurring()">+ Add</button>
+          </div>
+          ${db.recurring.length ? db.recurring.map(r => {
+            const posted = r.lastPostedMonth === monthNow();
+            return `
+              <div class="list-item">
+                <div><div class="list-title">${r.description}</div><div class="list-sub">Day ${r.day} · ${r.type} · ${fmt(r.amount)}</div></div>
+                <button class="btn btn-sm ${posted?'btn-ghost':''}" onclick="postRecurring('${r.id}')">${posted?"Posted":"Post"}</button>
+              </div>`;
+          }).join("") : `<div class="empty">No recurring templates</div>`}
+        </div>
+
+        <div class="card">
+          <div class="label" style="margin-bottom:8px;">Monthly Cash-Flow Report</div>
+          ${months.length ? months.map(m => {
+            const x = incExp(txMonth(m));
+            return `<div class="list-item"><div><div class="list-title">${m}</div><div class="list-sub">In ${fmt(x.income)} · Out ${fmt(x.expense)}</div></div><div class="blue" style="font-weight:700;">${fmt(x.income-x.expense)}</div></div>`;
+          }).join("") : `<div class="empty">No report data yet</div>`}
+        </div>
+      `;
+    }
+
+    function exportCSV() {
+      const esc = x => `"${String(x??"").replace(/"/g,'""')}"`;
+      const rows = [["Date","Type","Amount","Description","Category","Account","To Account","Note","Source"].join(",")];
+      db.transactions.forEach(t => rows.push([t.date,t.type,t.amount,t.description,t.category,t.account,t.toAccount,t.note,t.source].map(esc).join(",")));
+      download(`transactions-${iso()}.csv`, rows.join("\n"), "text/csv");
+    }
+    function backupJSON() { download(`jarvis-backup-${iso()}.json`, JSON.stringify(db,null,2), "application/json"); }
+    function download(name, content, type) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content],{type}));
+      a.download = name; a.click();
+    }
+    function restoreJSON(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { db = { ...freshData(), ...JSON.parse(r.result) }; save(); render(); alert("Backup restored."); } catch { alert("Invalid JSON file."); } };
+      r.readAsText(f);
+    }
+    function importCSV(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const lines = r.result.split(/\r?\n/).filter(Boolean);
+        let added = 0;
+        for (const line of lines.slice(1)) {
+          const cols = line.split(",").map(x=>x.replace(/^"|"$/g,"").trim());
+          if (cols.length < 3) continue;
+          const [date,type,amount,desc,cat,acct] = cols;
+          const num = Math.abs(Number(String(amount).replace(/[₹,\s]/g,"")));
+          if (!date || !(num>0)) continue;
+          db.transactions.push({ id: uid(), date, type: (type||"expense").toLowerCase(), amount: num, description: desc||"Imported", category: cat||"Other", account: acct||db.accounts[0].name, toAccount:"", note:"", source:"csv-import", createdAt: new Date().toISOString() });
+          added++;
+        }
+        save(); render(); alert(`Imported ${added} transactions.`);
+      };
+      r.readAsText(f);
+    }
+
+    function render() {
+      document.getElementById("hideBtn").textContent = db.settings.hideAmounts ? "🙈" : "👁";
+      const app = document.getElementById("app");
+      if (currentTab==="dashboard") app.innerHTML = renderDashboard();
+      if (currentTab==="history") app.innerHTML = renderHistory();
+      if (currentTab==="budgets") app.innerHTML = renderBudgets();
+      if (currentTab==="goals") app.innerHTML = renderGoals();
+      if (currentTab==="accounts") app.innerHTML = renderMore();
+    }
+
+    render();
+  </script>
+</body>
+</html>
